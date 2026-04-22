@@ -8,34 +8,22 @@ import PatientForm from "@/components/patients/PatientForm";
 import PatientTable from "@/components/patients/PatientTable";
 import { Patient } from "@/types/patient";
 import { showSuccess, showError } from "@/utils/toast";
+import { useSharedData } from "@/components/layout/Layout"; // Importar el hook para el contexto
 
 const Patients: React.FC = () => {
-  const [patients, setPatients] = React.useState<Patient[]>([]);
+  const { patients, handleAddPatient, handleEditPatient, handleDeletePatient } = useSharedData();
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [editingPatient, setEditingPatient] = React.useState<Patient | undefined>(undefined);
 
-  const handleAddPatient = (newPatientData: Omit<Patient, "id">) => {
-    const newPatient: Patient = {
-      id: crypto.randomUUID(), // Generar un ID único
-      ...newPatientData,
-    };
-    setPatients((prev) => [...prev, newPatient]);
-    showSuccess("Paciente añadido con éxito.");
-  };
-
-  const handleEditPatient = (updatedPatientData: Omit<Patient, "id">) => {
-    if (!editingPatient) return;
-
-    setPatients((prev) =>
-      prev.map((p) => (p.id === editingPatient.id ? { ...p, ...updatedPatientData, id: p.id } : p))
-    );
-    setEditingPatient(undefined);
-    showSuccess("Paciente actualizado con éxito.");
-  };
-
-  const handleDeletePatient = (id: string) => {
-    setPatients((prev) => prev.filter((p) => p.id !== id));
-    showSuccess("Paciente eliminado con éxito.");
+  const onSubmitPatient = (patientData: Omit<Patient, "id">) => {
+    if (editingPatient) {
+      handleEditPatient({ ...patientData, id: editingPatient.id });
+      showSuccess("Paciente actualizado con éxito.");
+    } else {
+      handleAddPatient(patientData);
+      showSuccess("Paciente añadido con éxito.");
+    }
+    closeForm();
   };
 
   const openEditDialog = (patient: Patient) => {
@@ -64,7 +52,7 @@ const Patients: React.FC = () => {
               <DialogTitle>{editingPatient ? "Editar Paciente" : "Añadir Nuevo Paciente"}</DialogTitle>
             </DialogHeader>
             <PatientForm
-              onSubmit={editingPatient ? handleEditPatient : handleAddPatient}
+              onSubmit={onSubmitPatient}
               onClose={closeForm}
               initialData={editingPatient}
             />

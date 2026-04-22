@@ -8,34 +8,22 @@ import DoctorForm from "@/components/doctors/DoctorForm";
 import DoctorTable from "@/components/doctors/DoctorTable";
 import { Doctor } from "@/types/doctor";
 import { showSuccess } from "@/utils/toast";
+import { useSharedData } from "@/components/layout/Layout"; // Importar el hook para el contexto
 
 const Doctors: React.FC = () => {
-  const [doctors, setDoctors] = React.useState<Doctor[]>([]);
+  const { doctors, handleAddDoctor, handleEditDoctor, handleDeleteDoctor } = useSharedData();
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [editingDoctor, setEditingDoctor] = React.useState<Doctor | undefined>(undefined);
 
-  const handleAddDoctor = (newDoctorData: Omit<Doctor, "id">) => {
-    const newDoctor: Doctor = {
-      id: crypto.randomUUID(), // Generar un ID único
-      ...newDoctorData,
-    };
-    setDoctors((prev) => [...prev, newDoctor]);
-    showSuccess("Doctor añadido con éxito.");
-  };
-
-  const handleEditDoctor = (updatedDoctorData: Omit<Doctor, "id">) => {
-    if (!editingDoctor) return;
-
-    setDoctors((prev) =>
-      prev.map((d) => (d.id === editingDoctor.id ? { ...d, ...updatedDoctorData, id: d.id } : d))
-    );
-    setEditingDoctor(undefined);
-    showSuccess("Doctor actualizado con éxito.");
-  };
-
-  const handleDeleteDoctor = (id: string) => {
-    setDoctors((prev) => prev.filter((d) => d.id !== id));
-    showSuccess("Doctor eliminado con éxito.");
+  const onSubmitDoctor = (doctorData: Omit<Doctor, "id">) => {
+    if (editingDoctor) {
+      handleEditDoctor({ ...doctorData, id: editingDoctor.id });
+      showSuccess("Doctor actualizado con éxito.");
+    } else {
+      handleAddDoctor(doctorData);
+      showSuccess("Doctor añadido con éxito.");
+    }
+    closeForm();
   };
 
   const openEditDialog = (doctor: Doctor) => {
@@ -64,7 +52,7 @@ const Doctors: React.FC = () => {
               <DialogTitle>{editingDoctor ? "Editar Doctor" : "Añadir Nuevo Doctor"}</DialogTitle>
             </DialogHeader>
             <DoctorForm
-              onSubmit={editingDoctor ? handleEditDoctor : handleAddDoctor}
+              onSubmit={onSubmitDoctor}
               onClose={closeForm}
               initialData={editingDoctor}
             />

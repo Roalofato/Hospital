@@ -1,14 +1,29 @@
 "use client";
 
 import React from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useOutletContext } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
+import { Patient } from "@/types/patient";
+import { Doctor } from "@/types/doctor";
 
-const Layout: React.FC = () => {
+interface LayoutProps {
+  patients: Patient[];
+  handleAddPatient: (patient: Omit<Patient, "id">) => void;
+  handleEditPatient: (patient: Patient) => void;
+  handleDeletePatient: (id: string) => void;
+  doctors: Doctor[];
+  handleAddDoctor: (doctor: Omit<Doctor, "id">) => void;
+  handleEditDoctor: (doctor: Doctor) => void;
+  handleDeleteDoctor: (id: string) => void;
+}
+
+type OutletContextType = LayoutProps;
+
+const Layout: React.FC<LayoutProps> = (props) => {
   const isMobile = useIsMobile();
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
 
@@ -48,7 +63,7 @@ const Layout: React.FC = () => {
 
         {/* Contenido principal */}
         <main className="flex-1 p-4 sm:p-6">
-          <Outlet />
+          <Outlet context={props} />
         </main>
       </div>
     </div>
@@ -56,3 +71,7 @@ const Layout: React.FC = () => {
 };
 
 export default Layout;
+
+export function useSharedData() {
+  return useOutletContext<OutletContextType>();
+}
