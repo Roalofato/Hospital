@@ -3,6 +3,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Users, CalendarCheck, Stethoscope, HeartPulse } from "lucide-react";
+import OverviewChart from "@/components/charts/OverviewChart"; // Importar el nuevo componente de gráfico
 
 const Dashboard: React.FC = () => {
   return (
@@ -52,15 +53,17 @@ const Dashboard: React.FC = () => {
         </Card>
       </div>
 
-      {/* Puedes añadir más secciones aquí, como gráficos o listas */}
-      <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200">
-        <CardHeader>
-          <CardTitle>Actividad Reciente</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">Aquí se mostrará un resumen de la actividad reciente del hospital.</p>
-        </CardContent>
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <OverviewChart /> {/* Aquí se añade el gráfico interactivo */}
+        <Card className="rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200">
+          <CardHeader>
+            <CardTitle>Actividad Reciente</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">Aquí se mostrará un resumen de la actividad reciente del hospital.</p>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
